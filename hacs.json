@@ -1,0 +1,6 @@
+{
+    "name": "Stellantis cards",
+    "render_readme": true,
+    "filename": "stellantis-cards.js",
+    "homeassistant": "2026.9.3"
+}
