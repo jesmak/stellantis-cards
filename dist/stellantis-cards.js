@@ -2607,6 +2607,18 @@ function placeDialog(dialog, line) {
   const top = box.top + height <= window.innerHeight - DIALOG_EDGE_PX ? box.top : box.bottom - height;
   dialog.style.top = `${Math.max(top, DIALOG_EDGE_PX)}px`;
 }
+var pressedBeside = /* @__PURE__ */ new WeakSet();
+function closeBeside(event) {
+  const dialog = event.currentTarget;
+  const { clientX: x2, clientY: y3 } = event;
+  const box = dialog.getBoundingClientRect();
+  const beside = event.target === dialog && (x2 < box.left || x2 > box.right || y3 < box.top || y3 > box.bottom);
+  if (event.type === "pointerdown") {
+    pressedBeside[beside ? "add" : "delete"](dialog);
+  } else if (beside && pressedBeside.has(dialog)) {
+    dialog.close();
+  }
+}
 
 // src/picture.ts
 var SIDE = 100;
@@ -5701,7 +5713,8 @@ var StellantisTripsCard = class extends i4 {
             class="look-dialog"
             aria-label=${this.text("control.title")}
             @close=${this.controlsClosed}
-            @click=${(event) => event.target === event.currentTarget && this.closeControls()}
+            @pointerdown=${closeBeside}
+            @click=${closeBeside}
         >
             <div class="control">
                 <div class="look-header">

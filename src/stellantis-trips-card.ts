@@ -28,7 +28,7 @@ import { Format, dateOf } from "./format";
 import type { HomeAssistant } from "./hass";
 import { type CarHistory, EMPTY_MS, levelBy, readHistory } from "./history";
 import { browserLanguage, translate } from "./localize/localize";
-import { markBar, placeDialog, problem, revealIn } from "./look";
+import { closeBeside, markBar, placeDialog, problem, revealIn } from "./look";
 import { frameCar } from "./picture";
 import { NO_DATE, type Service, serviceOf } from "./service";
 import { styles } from "./styles";
@@ -958,7 +958,8 @@ export class StellantisTripsCard extends LitElement {
             class="look-dialog"
             aria-label=${this.text("control.title")}
             @close=${this.controlsClosed}
-            @click=${(event: Event) => event.target === event.currentTarget && this.closeControls()}
+            @pointerdown=${closeBeside}
+            @click=${closeBeside}
         >
             <div class="control">
                 <div class="look-header">

@@ -645,6 +645,24 @@ describe("the remote control", () => {
         expect(callService).toHaveBeenCalledWith("button", "press", {}, { entity_id: idOf("button.doors_unlock") }, false);
     });
 
+    it("keeps an unsaved charging time when a press in its field ends beside the dialog", async () => {
+        const { element, root } = await open({ ...CAR, "time.battery_charging_start": "22:00:00" });
+        const dialog = root.querySelector("dialog")!;
+        const field = root.querySelector<HTMLInputElement>("dialog input[type=time]")!;
+        field.value = "06:30";
+        field.dispatchEvent(new Event("input"));
+        const press = (target: HTMLElement, clientX: number) =>
+            target.dispatchEvent(new PointerEvent("pointerdown", { clientX, bubbles: true }));
+        press(field, 0);
+        dialog.dispatchEvent(new MouseEvent("click", { clientX: 50 }));
+        await settle(element);
+        expect(dialog.open).toBe(true);
+        expect(field.value).toBe("06:30");
+        press(dialog, 50);
+        dialog.dispatchEvent(new MouseEvent("click", { clientX: 50 }));
+        expect(dialog.open).toBe(false);
+    });
+
     it("tells why a command wasn't taken", async () => {
         const { element, root, button } = await open(commands, () => Promise.reject(new Error("Toinen komento on kesken")));
         button(0).click();
